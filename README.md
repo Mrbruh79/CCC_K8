@@ -7,7 +7,7 @@ Fredrik Naesheim
 Olav Mortveit
 -->
 
-# COMP90024 Team 03
+# CCC
 
 This repository contains the source code and deployment files for the COMP90024 Assignment 2 cloud analytics project. The project studies Australian immigration related discussion by combining social media posts from Bluesky and Mastodon with official Australian migration datasets. The full system design, scenario reasoning, results, limitations, and evaluation are described in the project report under `docs`.
 
