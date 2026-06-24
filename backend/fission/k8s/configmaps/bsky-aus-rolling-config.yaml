@@ -1,0 +1,36 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+apiVersion: v1
+data:
+  HARVESTER_NAME: bsky-aus-rolling
+  KEYWORDS: immigration,immigrant,immigrants,migrant,migrants,refugee,refugees,asylum
+    seeker,asylum seekers,visa,australia,aus,aussie,aussies,international student,permanent
+    residency
+  LIMIT: "10000"
+  LOOKBACK_MINUTES: "45"
+  MODE: rolling
+  QUERIES: |
+    immigration australia lang:en
+    immigration aus lang:en
+    immigration aussie lang:en
+    immigrant australia lang:en
+    immigrants australia lang:en
+    migrant australia lang:en
+    migrants australia lang:en
+    refugee australia lang:en
+    refugees australia lang:en
+    "asylum seeker" australia lang:en
+    "asylum seekers" australia lang:en
+    visa australia lang:en
+    "international student" australia lang:en
+    "permanent residency" australia lang:en
+  TOPIC: immigration-australia
+kind: ConfigMap
+metadata:
+  name: bsky-aus-rolling-config
+  namespace: default

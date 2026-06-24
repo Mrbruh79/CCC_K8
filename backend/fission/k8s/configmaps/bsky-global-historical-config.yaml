@@ -1,0 +1,40 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+apiVersion: v1
+data:
+  HARVESTER_NAME: bsky-global-historical
+  HISTORICAL_END_DATE: "2026-06-10T00:00:00Z"
+  HISTORICAL_MAX_RUNTIME_SECONDS: "3300"
+  HISTORICAL_MAX_WINDOWS: "0"
+  HISTORICAL_QUERY_DELAY_SECONDS: "0.25"
+  HISTORICAL_START_DATE: "2023-01-01"
+  HISTORICAL_WINDOW_DAYS: "14"
+  KEYWORDS: immigration,immigrant,immigrants,migrant,migrants,refugee,refugees,asylum
+    seeker,asylum seekers,visa
+  LIMIT: "10000"
+  MODE: historical
+  QUERIES: |
+    immigration lang:en
+    immigrant lang:en
+    immigrants lang:en
+    migrant lang:en
+    migrants lang:en
+    refugee lang:en
+    refugees lang:en
+    "asylum seeker" lang:en
+    "asylum seekers" lang:en
+    visa lang:en
+  SEARCH_MAX_PAGES: "10"
+  SEARCH_MAX_RETRIES: "6"
+  SEARCH_PAGE_DELAY_SECONDS: "0.5"
+  SEARCH_RETRY_BASE_DELAY_SECONDS: "2.0"
+  TOPIC: immigration-global
+kind: ConfigMap
+metadata:
+  name: bsky-global-historical-config
+  namespace: default

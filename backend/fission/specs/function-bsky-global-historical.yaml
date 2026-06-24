@@ -1,0 +1,68 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+include:
+- ./functions/bluesky_harvester.py
+kind: ArchiveUploadSpec
+name: functions-bluesky-harvester-py-Wwcx
+
+---
+apiVersion: fission.io/v1
+kind: Package
+metadata:
+  name: bsky-global-historical-2bc1311c-f4dd-4cde-999d-6e5dd952e364
+spec:
+  deployment:
+    checksum: {}
+    type: url
+    url: archive://functions-bluesky-harvester-py-Wwcx
+  environment:
+    name: python39x
+    namespace: ""
+  source:
+    checksum: {}
+status:
+  buildstatus: none
+  lastUpdateTimestamp: "2026-05-09T05:21:31Z"
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: bsky-global-historical
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 120
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  configmaps:
+  - name: bsky-global-historical-config
+    namespace: ""
+  - name: shared-data
+    namespace: ""
+  environment:
+    name: python39x
+    namespace: ""
+  functionTimeout: 3600
+  idletimeout: 120
+  package:
+    functionName: bluesky_harvester.main
+    packageref:
+      name: bsky-global-historical-2bc1311c-f4dd-4cde-999d-6e5dd952e364
+      namespace: ""
+  requestsPerPod: 1
+  resources: {}
+  secrets:
+  - name: shared-secrets
+    namespace: ""
+  - name: harvester-es-credentials
+    namespace: ""

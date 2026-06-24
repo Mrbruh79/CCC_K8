@@ -1,0 +1,16 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+apiVersion: v1
+data:
+  INFERENCE_BATCH_SIZE: "16"
+  MODEL_NAME: vaderSentiment.vaderSentiment
+  SENTIMENT_BACKEND: vader
+kind: ConfigMap
+metadata:
+  name: sentiment-analyze-config
+  namespace: default

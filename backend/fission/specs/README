@@ -1,0 +1,155 @@
+<!--
+Group 03
+Arnav Bansal
+Pranjal Dwivedi
+James WANG
+Fredrik Naesheim
+Olav Mortveit
+-->
+
+Fission Specs
+=============
+
+This directory contains the declarative Fission specifications for the backend. The specs define function packages, Fission functions, HTTP routes, TimeTriggers, executors, timeouts, ConfigMap mounts, and Secret mounts.
+
+The report in `docs` explains the architecture and the role of each function in the full system.
+
+Directory Context
+-----------------
+
+Run the commands in this file from the repository root unless stated otherwise.
+
+The main directories used by these specs are:
+
+```text
+backend/fission/functions/       Python functions and build scripts
+backend/fission/specs/           Fission specs
+backend/fission/k8s/configmaps/  Runtime ConfigMaps applied with kubectl
+```
+
+ConfigMaps and Secrets
+----------------------
+
+Non secret values are stored in:
+
+```text
+backend/fission/k8s/configmaps/
+```
+
+These include harvester modes, queries, date windows, sentiment batch sizes, and internal URLs.
+
+Secrets are not stored in this repository. The cluster should already have a Kubernetes Secret named:
+
+```text
+shared-secrets
+```
+
+The functions expect this Secret to contain Elasticsearch, Bluesky, and Mastodon credentials. The functions read Secret mounts first and use ConfigMap mounts only for non secret configuration or fallback values.
+
+Apply Specs Manually
+--------------------
+
+Use these commands when applying the Fission resources by hand:
+
+```bash
+kubectl apply -f backend/fission/k8s/configmaps/
+chmod +x backend/fission/functions/build-sentiment-analyze.sh
+fission spec validate --specdir backend/fission/specs
+fission spec apply --specdir backend/fission/specs --wait
+```
+
+The GitLab CI/CD pipeline runs the same deployment flow when Fission backend files change.
+
+Functions
+---------
+
+The main functions defined here are:
+
+```text
+bsky-global-rolling
+bsky-aus-rolling
+bsky-global-historical
+bsky-aus-historical
+mastodon-harvester
+global-mastodon-harvester
+sentiment-enrich
+sentiment-analyze
+sentiment-api
+abs-migration-api
+migration-settlement-api
+```
+
+The rolling Bluesky functions run on timers every 30 minutes. The historical Bluesky functions are intended for manual backfill and use the `harvester_checkpoints` Elasticsearch index. The Mastodon harvesters run every hour. `sentiment-enrich` also runs every hour and calls the stateless `sentiment-analyze` function in batches.
+
+Routes
+------
+
+The notebook frontend calls these HTTP routes through the Fission router:
+
+```text
+/abs-migration
+/migration-settlement
+/sentiment-data
+```
+
+The sentiment enrichment pipeline uses:
+
+```text
+/sentiment-analyze
+```
+
+`sentiment-enrich` is not exposed as an HTTP route. It is triggered by a TimeTrigger or by direct Fission function invocation.
+
+Useful Checks
+-------------
+
+Check Fission:
+
+```bash
+fission check
+fission fn list
+fission route list
+fission timer list
+fission package list
+```
+
+Test individual functions:
+
+```bash
+fission fn test --name bsky-global-rolling --timeout 3m
+fission fn test --name bsky-aus-rolling --timeout 3m
+fission fn test --name mastodon-harvester --timeout 10m
+fission fn test --name global-mastodon-harvester --timeout 10m
+fission fn test --name sentiment-enrich --timeout 10m
+```
+
+Test the analyzer:
+
+```bash
+fission fn test --name sentiment-analyze --method POST --body '{"texts":["I love Melbourne","Visa delays are frustrating"]}' --timeout 3m
+```
+
+Port Forwarding for the Notebook
+--------------------------------
+
+The notebook uses the Fission router through localhost during demonstration:
+
+```bash
+kubectl port-forward -n fission svc/router 9090:80
+```
+
+After that, these URLs should respond:
+
+```bash
+curl "http://localhost:9090/abs-migration?size=3"
+curl "http://localhost:9090/migration-settlement?size=3"
+curl "http://localhost:9090/sentiment-data?platform=bluesky&type=distribution"
+curl "http://localhost:9090/sentiment-data?platform=mastodon&type=distribution"
+```
+
+Deployment Config
+-----------------
+
+`fission-deployment-config.yaml` contains the deployment UID used by Fission to associate cluster resources with this spec directory. Do not edit the UID manually.
+
+Fission only reconciles resources associated with this deployment UID. Other cluster resources are not modified by `fission spec apply`.

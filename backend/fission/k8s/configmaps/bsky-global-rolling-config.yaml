@@ -1,0 +1,31 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+apiVersion: v1
+data:
+  HARVESTER_NAME: bsky-global-rolling
+  KEYWORDS: immigration,immigrant,immigrants,migrant,migrants,refugee,refugees,asylum
+    seeker,asylum seekers,visa
+  LIMIT: "10000"
+  LOOKBACK_MINUTES: "45"
+  MODE: rolling
+  QUERIES: |
+    immigration lang:en
+    immigrant lang:en
+    immigrants lang:en
+    migrant lang:en
+    migrants lang:en
+    refugee lang:en
+    refugees lang:en
+    "asylum seeker" lang:en
+    "asylum seekers" lang:en
+    visa lang:en
+  TOPIC: immigration-global
+kind: ConfigMap
+metadata:
+  name: bsky-global-rolling-config
+  namespace: default

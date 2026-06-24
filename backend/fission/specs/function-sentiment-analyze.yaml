@@ -1,0 +1,90 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+include:
+- ./functions/sentiment_analyze.py
+- ./functions/requirements-sentiment-analyze.txt
+- ./functions/build-sentiment-analyze.sh
+kind: ArchiveUploadSpec
+name: functions-sentiment-analyze-src
+
+---
+apiVersion: fission.io/v1
+kind: Package
+metadata:
+  name: sentiment-analyze-package
+spec:
+  buildcmd: ./build-sentiment-analyze.sh
+  deployment:
+    checksum: {}
+    type: literal
+  environment:
+    name: python39x
+    namespace: ""
+  source:
+    checksum: {}
+    type: url
+    url: archive://functions-sentiment-analyze-src
+status:
+  buildstatus: pending
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: sentiment-analyze
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: newdeploy
+      MaxScale: 5
+      MinScale: 1
+      SpecializationTimeout: 120
+      TargetCPUPercent: 0
+      hpaMetrics:
+      - resource:
+          name: cpu
+          target:
+            averageUtilization: 80
+            type: Utilization
+        type: Resource
+    StrategyType: execution
+  concurrency: 500
+  environment:
+    name: python39x
+    namespace: ""
+  functionTimeout: 1800
+  idletimeout: 300
+  package:
+    functionName: sentiment_analyze.main
+    packageref:
+      name: sentiment-analyze-package
+      namespace: ""
+  requestsPerPod: 1
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+---
+apiVersion: fission.io/v1
+kind: HTTPTrigger
+metadata:
+  name: sentiment-analyze-route
+spec:
+  createingress: false
+  functionref:
+    functionweights: null
+    name: sentiment-analyze
+    type: name
+  host: ""
+  methods:
+  - POST
+  relativeurl: /sentiment-analyze

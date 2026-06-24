@@ -1,0 +1,9 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+flask>=2.3.0
+vaderSentiment==3.3.2

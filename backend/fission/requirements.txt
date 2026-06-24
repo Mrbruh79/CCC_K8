@@ -1,0 +1,9 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+requests
+elasticsearch==8.11.1

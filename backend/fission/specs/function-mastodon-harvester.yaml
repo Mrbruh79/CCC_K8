@@ -1,0 +1,67 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+include:
+- ./functions/mastodon_harvester.py
+kind: ArchiveUploadSpec
+name: functions-mastodon-harvester-py-oWvv
+
+---
+apiVersion: fission.io/v1
+kind: Package
+metadata:
+  creationTimestamp: null
+  name: mastodon-harvester-f2ca9ed0-3e84-4b25-9f84-8ce45c4adf71
+spec:
+  deployment:
+    checksum: {}
+    type: url
+    url: archive://functions-mastodon-harvester-py-oWvv
+  environment:
+    name: python39x
+    namespace: ""
+  source:
+    checksum: {}
+status:
+  buildstatus: none
+  lastUpdateTimestamp: "2026-05-07T13:18:04Z"
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  creationTimestamp: null
+  name: mastodon-harvester
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 120
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  configmaps:
+  - name: shared-data
+    namespace: ""
+  environment:
+    name: python39x
+    namespace: ""
+  functionTimeout: 1800
+  idletimeout: 600
+  package:
+    functionName: mastodon_harvester.main
+    packageref:
+      name: mastodon-harvester-f2ca9ed0-3e84-4b25-9f84-8ce45c4adf71
+      namespace: ""
+  requestsPerPod: 1
+  resources: {}
+  secrets:
+  - name: shared-secrets
+    namespace: ""
+  

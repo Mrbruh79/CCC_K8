@@ -1,0 +1,31 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+apiVersion: v1
+data:
+  SOURCE_CANDIDATE_SIZE: "10000"
+  SOURCE_SCAN_ALL: "true"
+  SOURCE_SCAN_BATCH_SIZE: "2000"
+
+  ENABLE_MAX_SOURCE_SCAN: "false"
+  MAX_SOURCE_SCAN: "50000"
+
+  BATCH_SIZE: "20000"
+  ANALYZE_BATCH_SIZE: "200"
+  ANALYZE_PARALLELISM: "50"
+
+  ES_HOST: https://elasticsearch-es-http.elastic.svc.cluster.local:9200
+  SOURCE_TARGET_INDEX_PAIRS: bluesky_posts:bluesky_posts_sentiment,mastodon_posts:mastodon_posts_sentiment
+  TEXT_FIELDS: cleaned_text
+
+  SENTIMENT_ANALYZE_URL: http://router.fission.svc.cluster.local/sentiment-analyze
+  REQUEST_TIMEOUT_SECONDS: "1800"
+
+kind: ConfigMap
+metadata:
+  name: sentiment-enrich-config
+  namespace: default

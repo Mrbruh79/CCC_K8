@@ -1,0 +1,22 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+#function create spec
+
+fission fn create --spec \
+  --name mastodon-harvester \
+  --env python39x \
+  --code ./functions/mastodon_harvester.py \
+  --entrypoint "mastodon_harvester.main" \
+  --configmap shared-data
+
+# timer create spec
+
+fission timer create --spec \
+  --name mastodon-timer \
+  --function mastodon-harvester \
+  --cron "@every 10m"

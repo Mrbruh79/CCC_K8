@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "index": {
+      "number_of_shards": 3,
+      "number_of_replicas": 1,
+      "mapping.total_fields.limit": 20000
+    }
+  },
+  "mappings": {
+    "dynamic": true,
+    "properties": {
+      "post_id": { "type": "keyword" },
+      "platform": { "type": "keyword" },
+      "is_processed": { "type": "boolean" },
+
+      "created_at": { "type": "date" },
+      "collected_at": { "type": "date" },
+
+      "username": { "type": "keyword" },
+
+      "text": { "type": "text" },
+      "cleaned_text": { "type": "text" },
+
+      "url": { "type": "keyword" },
+
+      "raw_payload": {
+        "type": "object",
+        "enabled": true,
+        "dynamic": true
+      },
+
+      "engagement": {
+        "properties": {
+          "likes": { "type": "integer" },
+          "replies": { "type": "integer" }
+        }
+      },
+
+      "harvest_metadata": {
+        "properties": {
+          "harvester_name": { "type": "keyword" },
+          "topic": { "type": "keyword" },
+          "matched_keywords": { "type": "keyword" }
+        }
+      }
+    }
+  }
+}

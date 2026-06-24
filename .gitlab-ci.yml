@@ -1,0 +1,136 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+stages:
+  - test
+  - validate
+  - deploy
+  - refresh
+  - pages
+
+variables:
+  KUBECTL_VERSION: "v1.34.0"
+  FISSION_VERSION: "1.20.0"
+  AGENT_NAME: "mrc"
+
+.fission_cluster_job:
+  image: ubuntu:22.04
+  before_script:
+    - apt-get update
+    - apt-get install -y curl ca-certificates jq
+    - curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    - curl -Lo fission "https://github.com/fission/fission/releases/download/v${FISSION_VERSION}/fission-v${FISSION_VERSION}-linux-amd64"
+    - chmod +x fission
+    - mv fission /usr/local/bin/fission
+    - kubectl config use-context "${CI_PROJECT_PATH}:${AGENT_NAME}"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/fission/**/*
+    - when: never
+
+fission_static_tests:
+  stage: test
+  image: python:3.11-slim
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - when: on_success
+  before_script:
+    - pip install pytest requests requests-mock elasticsearch8 pandas openpyxl
+  script:
+    - bash test/run_fission_checks.sh
+
+pytest_tests:
+  stage: test
+  image: python:3.11-slim
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - when: on_success
+  before_script:
+    - pip install pytest requests requests-mock elasticsearch8 pandas openpyxl
+  script:
+    - pytest test -v
+
+validate:
+  stage: validate
+  extends: .fission_cluster_job
+  script:
+    - kubectl get nodes
+    - kubectl get pods -n elastic
+    - kubectl get pods -n fission
+    - fission check
+    - fission spec validate --specdir backend/fission/specs
+
+deploy_fission:
+  stage: deploy
+  extends: .fission_cluster_job
+  resource_group: fission-default-deploy
+  needs:
+    - validate
+  script:
+    - kubectl apply -f backend/fission/k8s/configmaps/
+    - chmod +x backend/fission/functions/build-sentiment-analyze.sh
+    - |
+      for attempt in 1 2 3; do
+        if fission spec apply --specdir backend/fission/specs --wait; then
+          exit 0
+        fi
+        echo "fission spec apply failed on attempt ${attempt}, retrying..."
+        sleep 20
+      done
+      exit 1
+
+refresh_notebook:
+  stage: refresh
+  extends: .fission_cluster_job
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - when: never
+  script:
+    - export DEBIAN_FRONTEND=noninteractive
+    - export TZ=Australia/Sydney
+    - apt-get install -y python3 python3-pip git tzdata
+    - pip3 install notebook nbconvert pandas matplotlib seaborn requests openpyxl
+    - git config user.name "GitLab scheduled notebook refresh"
+    - git config user.email "gitlab-refresh@local"
+    - git fetch origin "${CI_COMMIT_REF_NAME}"
+    - git checkout -B "${CI_COMMIT_REF_NAME}" "origin/${CI_COMMIT_REF_NAME}"
+    - kubectl port-forward -n fission svc/router 9090:80 > fission-router.log 2>&1 &
+    - sleep 10
+    - jupyter nbconvert --to notebook --execute --inplace frontend/analysis_and_visualization.ipynb --ExecutePreprocessor.timeout=1800
+    - jupyter nbconvert --to html --output index --output-dir public frontend/analysis_and_visualization.ipynb
+    - git add frontend/analysis_and_visualization.ipynb public/index.html frontend/*.png
+    - |
+      git commit -m "Refresh notebook outputs"
+      git remote set-url origin "https://oauth2:${GITLAB_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      git push origin "HEAD:${CI_COMMIT_REF_NAME}"
+  artifacts:
+    when: always
+    expire_in: 2 hours
+    paths:
+      - frontend/analysis_and_visualization.ipynb
+      - public/index.html
+      - frontend/*.png
+      - fission-router.log
+
+pages:
+  stage: pages
+  image: alpine:3.20
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - when: never
+  needs:
+    - job: refresh_notebook
+      artifacts: true
+  script:
+    - echo "Publishing notebook HTML"
+  artifacts:
+    paths:
+      - public

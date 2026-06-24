@@ -1,0 +1,79 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+include:
+- ./functions/migration_settlement_api.py
+- ./functions/requirements.txt
+kind: ArchiveUploadSpec
+name: functions-migration-settlement-api-py
+
+---
+apiVersion: fission.io/v1
+kind: Package
+metadata:
+  name: migration-settlement-api-package
+spec:
+  deployment:
+    checksum: {}
+    type: url
+    url: archive://functions-migration-settlement-api-py
+  environment:
+    name: python39x
+    namespace: ""
+  source:
+    checksum: {}
+status:
+  buildstatus: none
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: migration-settlement-api
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 120
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  configmaps:
+  - name: shared-data
+    namespace: ""
+  environment:
+    name: python39x
+    namespace: ""
+  functionTimeout: 60
+  idletimeout: 120
+  package:
+    functionName: migration_settlement_api.main
+    packageref:
+      name: migration-settlement-api-package
+      namespace: ""
+  requestsPerPod: 1
+  resources: {}
+  secrets:
+  - name: shared-secrets
+    namespace: ""
+
+---
+apiVersion: fission.io/v1
+kind: HTTPTrigger
+metadata:
+  name: migration-settlement-route
+spec:
+  functionref:
+    functionweights: null
+    name: migration-settlement-api
+    type: name
+  host: ""
+  method: GET
+  prefix: null
+  relativeurl: /migration-settlement

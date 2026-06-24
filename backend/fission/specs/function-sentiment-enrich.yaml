@@ -1,0 +1,65 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+include:
+- ./functions/sentiment_enrich.py
+kind: ArchiveUploadSpec
+name: functions-sentiment-enrich-py
+
+---
+apiVersion: fission.io/v1
+kind: Package
+metadata:
+  name: sentiment-enrich-package
+spec:
+  deployment:
+    checksum: {}
+    type: url
+    url: archive://functions-sentiment-enrich-py
+  environment:
+    name: python39x
+    namespace: ""
+  source:
+    checksum: {}
+status:
+  buildstatus: none
+
+---
+apiVersion: fission.io/v1
+kind: Function
+metadata:
+  name: sentiment-enrich
+spec:
+  InvokeStrategy:
+    ExecutionStrategy:
+      ExecutorType: poolmgr
+      MaxScale: 0
+      MinScale: 0
+      SpecializationTimeout: 120
+      TargetCPUPercent: 0
+    StrategyType: execution
+  concurrency: 500
+  configmaps:
+  - name: shared-data
+    namespace: ""
+  - name: sentiment-enrich-config
+    namespace: ""
+  environment:
+    name: python39x
+    namespace: ""
+  functionTimeout: 1800
+  idletimeout: 300
+  package:
+    functionName: sentiment_enrich.main
+    packageref:
+      name: sentiment-enrich-package
+      namespace: ""
+  requestsPerPod: 1
+  resources: {}
+  secrets:
+  - name: shared-secrets
+    namespace: ""

@@ -1,0 +1,13 @@
+# Group 03
+# Arnav Bansal
+# Pranjal Dwivedi
+# James WANG
+# Fredrik Naesheim
+# Olav Mortveit
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shared-data
+  namespace: default
+data: {}
