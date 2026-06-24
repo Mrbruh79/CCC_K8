@@ -4,7 +4,3 @@
 # James WANG
 # Fredrik Naesheim
 # Olav Mortveit
-
-ci_access:
-  projects:
-    - id: HAOCWANG5/comp90024_team_03
